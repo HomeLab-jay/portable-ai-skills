@@ -8,7 +8,7 @@ Grok CLI, Cursor, opencode, or any agent runtime that reads that format.
 
 | Path | Category | Purpose |
 |---|---|---|
-| `context-handoff-adr/` | agent | **v2.3.1.** Write and carry forward structured handoffs when compacting, checkpointing, or briefing a helper. Seven sections: Context / Goal, Decisions Made (ADR), Thresholds & Limits, Exact Values Ledger, Errors & Workarounds, Key State, Open Questions / Next Steps (with a resume point). Per-model sizing rule, a near-empty guard, and no "shorten it" pass. |
+| `context-handoff-adr/` | agent | **v2.3.3.** Write and carry forward structured handoffs when compacting, checkpointing, or briefing a helper. Seven sections: Context / Goal, Decisions Made (ADR), Thresholds & Limits, Exact Values Ledger, Errors & Workarounds, Key State, Open Questions / Next Steps (with a resume point). Per-model sizing rule, near-empty and template-echo guards, and no "shorten it" pass. |
 | `context-handoff-adr/compaction-prompt.md` | template | Drop-in compaction system prompt with `{budget}`, `{chars}`, `{history}`, `{count}`, `{n}` placeholders. |
 | `context-handoff-adr/calibrate.py` + `TUNING.md` | tool | One-time tune per model (Claude Code, Codex, Grok CLI, Antigravity, opencode, any OpenAI-compatible API, LM Studio, or any CLI). Uses a synthetic, privacy-free session and writes `profiles/<backend>-<model>.json`. |
 | `context-handoff-adr/handoff_runtime.py` | tool | Optional stdlib helper: request sizing with the floor applied last, the handoff guard, a power-law length fit, and a secret-filtered thresholds checklist. Run it to self-test. |

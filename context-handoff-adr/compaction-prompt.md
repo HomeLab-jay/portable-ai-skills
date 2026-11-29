@@ -1,4 +1,4 @@
-# ADR Context Compaction System Prompt Template (v2.3.1)
+# ADR Context Compaction System Prompt Template (v2.3.3)
 
 Drop this prompt into your agent runtime's automatic or manual context compactor. Trigger and budget come from
 `SKILL.md` (sizing rule) or the model's tuned profile in `profiles/` (made by `calibrate.py`).
@@ -15,7 +15,8 @@ Drop this prompt into your agent runtime's automatic or manual context compactor
 - **Thinking off for the compaction call:** on reasoning models set the lowest effort, so hidden reasoning does not
   consume the budget.
 - **Merge, never stack:** pass the previous handoff in with the new turns; the output replaces it.
-- **Guard every result (v2.3):** run the checks in `SKILL.md` -> "Handoff Guard" before the history is dropped.
+- **Writing guide (v2.3.3):** the last part of the template ranks what to record and what to skip, with weak and strong example lines. Small writers drop measured results, reasons and exact errors while spending space on narration and repeated values; in testing the guide raised Haiku 5.5 by about half a fact of 18 and did not hurt Fable, Opus or Sonnet.
+- **Guard every result (v2.3.2):** reject empty, near-empty, AND template-echo outputs (verbatim prompt placeholders or >=85% missing threshold candidates);  run the checks in `SKILL.md` -> "Handoff Guard" before the history is dropped.
   An empty or near-empty handoff is retried once at double budget. Never replace history with a handoff that failed
   the guard twice: keep the history and report the failure. Do not run a second "shorten it" pass on an over-long
   handoff: in testing it cut recall (33/33 to 26/33 on the synthetic set) and still missed the budget. Flag it and
@@ -67,4 +68,22 @@ Length: aim for 80-100% of {budget} tokens (about {chars} characters). Never pad
 - Never shorten this section to save space.
 
 Budget split as a guide: ledger 30%, open items 20%, errors 15%, decisions 15%, thresholds 10%, context and state 10%. If you must cut, cut in this order: narrative wording, then the history of replaced values (keep the current value and rationale), then Key State detail. Never cut threshold lines, ledger values, error -> fix lines, current decisions + rationale, or open items: if they do not all fit, keep them and run over the target rather than drop one. Never include passwords, tokens, API keys, private keys, raw logs, or base64; if a command, URL, or error line contains a secret, keep the line and write `<redacted>` in place of the secret. Exact-copy instructions never override this.
+
+Writing guide: what to record and what to skip.
+
+Record, in this order of priority:
+1. Results measured in tool output: counts, sizes, totals, timings, scores and versions, with units, in the Exact Values Ledger. A number that appeared only in a tool result is still a fact of the session.
+2. For every decision, and for every recommendation or judgement even if it was never acted on: the evidence it rests on (the measured number, the comparison, or the default it relies on), in its Rationale.
+3. Every failed attempt, including those in the first turns: the exact error text in quotes, its cause, and what was done instead.
+4. Old values: whenever something changed, write `x = new (was old)`.
+
+Skip: step-by-step narration of what was done, file contents and code, restating the user's request, generic advice, and any value already written in another section. Write each value once, in its home section, and name it elsewhere. Keep Key State to one line per workstream.
+
+Examples (from an unrelated session):
+- Weak: `- Ran the resize benchmark; the new method was faster and was adopted.`
+  Strong: `- **Decision:** resize with libvips Lanczos3; **Rationale:** 500 JPEGs took 41.2 s vs 118.7 s with Pillow (2.88x); **Rejected:** Pillow.`
+- Weak: `- First upload attempt failed; fixed it.`
+  Strong: `- upload.sh ("curl: (60) SSL certificate problem: unable to get local issuer certificate") -> re-ran with --cacert certs/lab-ca.pem`
+- Weak: `- Log retention left as is.`
+  Strong: `- **Decision:** do not set log retention; **Rationale:** 30d is already the default, so setting it would free no disk.`
 ```

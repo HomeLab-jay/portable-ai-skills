@@ -91,7 +91,7 @@ pending list, none of which a single-pass bench measures. An equally good, cheap
 ## Limitations
 
 - The sessions are 26K-30K tokens. Repeated compactions were not measured. One 164K-token session on Opus 5.5 was
-  checked afterwards: v2.3 14.67/16 vs v2.0 14.50 at the same request (see `RESULTS-v2.3.md`).
+  checked afterwards: v2.3.1 15.17/16, v2.3 14.67, v2.0 14.50 at the same request (see `RESULTS-v2.3.md`).
 - One model family compacted, answered, graded and drafted the questions. The keys are verbatim-checked, but the setup
   isn't fully blind.
 - Run-to-run spread is large (single runs range from about 4.5 to 15). Use the CIs, not single runs.

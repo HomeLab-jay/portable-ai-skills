@@ -1,7 +1,7 @@
 ---
 name: context-handoff-adr
 description: "Emit and carry forward structured ADR-style context handoffs when summarizing, checkpointing, compacting, briefing a helper, or continuing long threads; sizes the handoff budget per model and guards against empty or over-long handoffs"
-version: 2.3.1
+version: 2.3.3
 category: agent
 tags: [context, compaction, handoff, adr, summary, continuity, long-chat, calibration, brief, checkpoint]
 status: published
@@ -25,6 +25,8 @@ Summarizing, checkpointing or handing off a long thread; writing a brief for a h
 4. **No profile yet:** use defaults `trigger 0.60, ratio 0.04, floor 400, cap 0.05, length 1.0`. Fit `length_ratio` only on first-attempt handoffs that passed the guard, with this prompt version; a ratio measured on an older prompt is stale.
 5. **Handoffs you write yourself** (helper briefs, task notes, memory): no profile needed; aim for 600-3,000 tokens and keep every section.
 
+Small writers (v2.3.3): Haiku-class and local models write longer handoffs but keep less, because they spend space on narration and repeated values and drop measured results, reasons and exact error text. The template ends with a short writing guide for this. On real recorded sessions (questions frozen before the change, blind grading) it raised Haiku 5.5 by 0.53 facts of 18 (95% interval 0.10 to 0.97) and changed Fable 5.2, Opus 5.5 and Sonnet 5.5 by +0.12 (0.00 to 0.24). A code-side facts checklist was also tested and added nothing measurable, so it is not part of the skill.
+
 Tested (Grok 4.7, three real 26K-30K-token sessions, 16 frozen questions each): at a 2,000 request this prompt kept 12.5 of 16 facts (v2.2: 11.3; full uncompacted history: 14.2). Grok writes about 1.6x the request with this prompt (~3,200 tokens at 2,000), and most of the gain comes from that extra length: v2.2 asked for 3,200-4,000 scored about the same.
 
 ## Procedure
@@ -38,6 +40,7 @@ Tested (Grok 4.7, three real 26K-30K-token sessions, 16 frozen questions each): 
 ## Handoff Guard
 
 - **Near-empty:** under `max(80, 0.15 x B)` tokens, or missing 2+ of the headings `ADR Context Handoff`, `Decisions`, `Exact Values Ledger`, `Open Questions`. A plain "is it blank" check misses this: one tuning run returned a 1-token handoff and scored 0/33. Retry once at `2 x B`. If it fails again, keep the history and report the failure; never replace history with it.
+- **Template-echo (v2.3.2):** output echoes literal prompt instructions/placeholders (`"The objective, in one or two sentences."`, `<what> = <value>`, `<what is pending> | owner:`) or misses >= 85% of deterministic threshold candidates (when >= 5 candidates exist). Treat identically to near-empty: retry once (preferring a stronger / full-GPU model if available) and keep the full history on a second failure.
 - **Over-long:** over `1.25 x B x length_ratio` (1.25 times the length the profile predicts for that request). Flag it and recalibrate `length_ratio`; never lower a real-session request below the 2,000 floor because of it. Do not run a second "shorten it" pass: in testing it cut recall and still missed the budget.
 - **Secrets:** scan the finished handoff for credential shapes and replace any with `<redacted>` before it is stored.
 
@@ -57,4 +60,4 @@ Tested (Grok 4.7, three real 26K-30K-token sessions, 16 frozen questions each): 
 
 ## Compaction Prompt
 
-The template is in `compaction-prompt.md` (v2.3.1). `calibrate.py` reads it from there.
+The template is in `compaction-prompt.md` (v2.3.3). `calibrate.py` reads it from there.

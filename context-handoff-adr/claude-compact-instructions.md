@@ -1,6 +1,6 @@
 ## Compact Instructions
 
-When compacting, keep all the standard summary sections and add these parts of the context-handoff-adr skill (v2.3.1):
+When compacting, keep all the standard summary sections and add these parts of the context-handoff-adr skill (v2.3.3):
 
 - **Thresholds & Limits:** one line per number tied to a condition, limit or schedule, even if said once in passing or only in tool output: `<what it governs>: <condition> <value with unit> -> <consequence>` (alert levels, percentages, timeouts, retries, rate limits, caps, schedules).
 - **Exact Values Ledger:** one line per exact current value, written `<what> = <value>`. Include ports, paths, hostnames, IDs and file names, commit hashes, versions, model names, commands and flags, measured numbers and counts. Copy verbatim and never round.

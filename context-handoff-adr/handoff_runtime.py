@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Reference helpers for the context-handoff-adr v2.3 procedure changes.
+"""Reference helpers for the context-handoff-adr v2.3.3 procedure changes.
 
 Stdlib only. Token estimates are characters / 4, the same estimator the skill uses.
 
   request_budget()      sizing: real-session target, then length correction, then the request floor LAST
   fit_length_model()    actual = a * request**k, from first-attempt, guard-passing handoffs only
-  guard()               the v2.2 Handoff Guard, unchanged
+  guard()               v2.3.2 Handoff Guard (near_empty, template_echo, over_long)
   limit_candidates()    deterministic threshold/limit sweep for the optional checklist block
   checklist_block()     text to insert between the history and the compaction prompt
   missing_candidates()  monitoring only: candidates whose numbers never reached the handoff
@@ -82,18 +82,55 @@ def v22_documented_budget(history_tokens, window, ratio, floor, cap_fraction, le
     return max(floor, min(ratio * history_tokens, cap_fraction * window)) / length_ratio
 
 
-# ----------------------------------------------------------------------------- guard (v2.2)
+# ----------------------------------------------------------------------------- guard (v2.3.2)
 
 CORE_HEADINGS = ("ADR Context Handoff", "Decisions", "Exact Values Ledger", "Open Questions")
 
+# v2.3.2: Literal instruction / placeholder markers from the system prompt template.
+# A model that echoes the prompt template verbatim (seen on partial-offload local models
+# with thinking disabled) satisfies CORE_HEADINGS and token count while carrying zero
+# real session state. Matching >= 2 distinct markers flags 'template_echo'.
+TEMPLATE_ECHO_MARKERS = (
+    "the objective, in one or two sentences.",
+    "one line per decision: **decision:** what stands now",
+    "<what> = <value>",
+    "<what> = <current> (was <first>",
+    "<what failed> (<exact error or cause>)",
+    "<what is pending> | owner:",
+    "<what it governs>: <condition> <value with unit>",
+    "one line per workstream: done, in progress, or blocked, naming files or artifacts",
+    "standing rules and user preferences: one line each, in the user's words.",
+    "sweep the whole history, not only the final turns, for everything still unfinished",
+    # v2.3.3: the writing guide's example lines (an echo of them is not session state)
+    "resize with libvips lanczos3",
+    "re-ran with --cacert certs/lab-ca.pem",
+    "30d is already the default, so setting it would free no disk",
+)
 
-def guard(text: str, budget: float) -> str:
-    """'near_empty' -> retry once at 2 x budget; if that fails too, keep the history and report.
-    'over_long'  -> flag only; never run a second shorten pass."""
+
+def is_template_echo(text: str, cands=None, min_marker_hits: int = 2,
+                     min_cands: int = 5, max_missing_ratio: float = 0.85) -> bool:
+    """Return True if text appears to be an echoed compaction prompt template rather than real state."""
+    lower = (text or "").lower()
+    hits = sum(1 for m in TEMPLATE_ECHO_MARKERS if m in lower)
+    if hits >= min_marker_hits:
+        return True
+    if cands and len(cands) >= min_cands:
+        missed = len(missing_candidates(text or "", cands))
+        if (missed / len(cands)) >= max_missing_ratio:
+            return True
+    return False
+
+
+def guard(text: str, budget: float, cands=None) -> str:
+    """'near_empty' / 'template_echo' -> retry once at 2 x budget (or stronger model); if that fails too, keep history.
+    'over_long' -> flag only; never run a second shorten pass."""
     t = est_tokens(text)
     missing = sum(1 for h in CORE_HEADINGS if h not in (text or ""))
     if t < max(80, 0.15 * budget) or missing >= 2:
         return "near_empty"
+    if is_template_echo(text, cands=cands):
+        return "template_echo"
     if t > 1.25 * budget:
         return "over_long"
     return "ok"
@@ -260,6 +297,23 @@ if __name__ == "__main__":
     assert guard("## ADR Context Handoff\n### Decisions\n" + "y" * 400, 2000) == "near_empty"
     assert guard(good, 2000) == "ok"
     assert guard(good + "z" * 4000, 2000) == "over_long"
+    echoed_template = (
+        "## ADR Context Handoff\n"
+        "### Context / Goal\n- The objective, in one or two sentences.\n"
+        "### Decisions Made (ADR)\n- One line per decision: **Decision:** what stands now; **Rationale:** why\n"
+        "### Thresholds & Limits\n- <what it governs>: <condition> <value with unit> -> <consequence>\n"
+        "### Exact Values Ledger\n- One line per exact current value: `<what> = <value>`.\n"
+        "### Errors & Workarounds\n- <what failed> (<exact error or cause>) -> <fix>\n"
+        "### Open Questions / Next Steps\n- <what is pending> | owner: <user>\n" + "x" * 1600
+    )
+    assert guard(echoed_template, 1600) == "template_echo"
+    echoed_guide = good + "\n- **Decision:** resize with libvips Lanczos3; 500 JPEGs took 41.2 s\n- upload.sh -> re-ran with --cacert certs/lab-ca.pem\n"
+    assert guard(echoed_guide, 2000) == "template_echo"
+    # Also verify candidate-miss fail-safe (>=5 cands, >=85% missing -> template_echo)
+    sample_cands = [f"threshold_{i}: max {10 + i} ms -> abort" for i in range(6)]
+    assert guard(good, 2000, cands=sample_cands) == "template_echo"
+    good_with_nums = good + "\n" + "\n".join(f"- limit {10 + i} ms" for i in range(6))
+    assert guard(good_with_nums, 2000, cands=sample_cands) == "ok"
 
     # 3) Limit sweep on a toy transcript.
     demo = [

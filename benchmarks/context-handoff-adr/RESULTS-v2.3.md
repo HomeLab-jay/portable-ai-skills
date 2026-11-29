@@ -91,7 +91,8 @@ prompts got the same 3,665-token request, which is the v2.3 rule's value here: `
 | Arm | Recall /16 (min-max) | Handoff tokens | Input tokens per turn | Cost per turn |
 |---|---|---|---|---|
 | Uncompacted | 16.0 (16-16) | - | 163,827 | $0.49 |
-| v2.3 at 3,665 | **14.67** (14.5-15.0) | ~4,000 | 8,503 | $0.060 |
+| v2.3.1 at 3,665 | **15.17** (14.5-15.5) | ~4,200 | 8,852 | $0.070 |
+| v2.3 at 3,665 | 14.67 (14.5-15.0) | ~4,000 | 8,503 | $0.060 |
 | v2.0 at 3,665 | 14.50 (14.5-14.5) | ~2,200 | 5,326 | $0.048 |
 | v1.2 at 900 | 12.50 (12.0-13.5) | ~1,400 | 3,735 | $0.044 |
 | Generic summary | 11.33 (11.0-11.5) | ~1,400 | 3,616 | $0.046 |
@@ -99,6 +100,9 @@ prompts got the same 3,665-token request, which is the v2.3 rule's value here: `
 - **Result:** v2.3 held up at 164K on a second model family, with no regression. It scored slightly ahead of v2.0:
   +0.17, within noise for one session.
 - **What moved:** thresholds rose from 0.67 to 1.0. One flip-flop detail dropped from 1.0 to 0.5.
+- **v2.3.1 (Decision Rationale kept, never cut early):** the "why" questions recovered: which render was kept and why
+  went from 0.5 to 1.0, and an error's cause from 0.5 to 0.83. One ID detail dipped from 1.0 to 0.5 (one
+  compaction, so variance is possible). Handoffs were only 4% longer.
 - **Length:** as on Grok, v2.3 makes Opus write about 1.8x longer handoffs at the same request, about 60% more input
   per turn after compaction. That is still 19x less than staying uncompacted.
 - **Request size:** `handoff_runtime.request_budget()` would request about 5,100 here (its square-root target),
@@ -116,4 +120,4 @@ v2.3.1 adds a **Rationale** field to each decision line and stops cutting ration
 
 Difference -0.18 (95% CI -0.85 to +0.47): a tie, at the same length. The bench has no questions about why a decision
 was made, so it cannot show the benefit v2.3.1 is for; it only shows that adding it costs nothing measurable. The
-164K Opus check above used v2.3.
+164K Opus check above has a separate v2.3.1 run.

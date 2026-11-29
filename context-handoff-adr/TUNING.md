@@ -74,3 +74,5 @@ The synthetic sample is easier than a real session: strong models are lossless o
 for them the measured ratio is a floor, and the default 0.04 adds margin. On a real 164K-token agent session
 (benchmarks/context-handoff-adr), Opus 5.5 recalled 16/16 facts uncompacted, 14.5/16 with this v2 prompt at the
 rule's budget, 12.5/16 with v1.2 at 900 tokens and 11.3/16 with a generic summary.
+
+**v2.3.3 (2026-11-29):** the compaction template ends with a writing guide (what to record, what to skip, three weak/strong example lines). Tested on 8 recorded sessions with frozen questions: Haiku 5.5 +0.53 facts of 18 (CI 0.10 to 0.97, n=15 paired), Fable/Opus/Sonnet +0.12 (CI 0.00 to 0.24, n=45). Prompt grows by about 330 tokens; handoffs by about 3%. Re-run calibrate.py: a length_ratio measured on v2.3.2 is stale.
