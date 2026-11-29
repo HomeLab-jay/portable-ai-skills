@@ -8,7 +8,7 @@ Grok CLI, Cursor, opencode, or any agent runtime that reads that format.
 
 | Path | Category | Purpose |
 |---|---|---|
-| `context-handoff-adr/` | agent | **v2.3.** Write and carry forward structured handoffs when compacting, checkpointing, or briefing a helper. Seven sections: Context / Goal, Decisions Made (ADR), Thresholds & Limits, Exact Values Ledger, Errors & Workarounds, Key State, Open Questions / Next Steps (with a resume point). Per-model sizing rule, a near-empty guard, and no "shorten it" pass. |
+| `context-handoff-adr/` | agent | **v2.3.1.** Write and carry forward structured handoffs when compacting, checkpointing, or briefing a helper. Seven sections: Context / Goal, Decisions Made (ADR), Thresholds & Limits, Exact Values Ledger, Errors & Workarounds, Key State, Open Questions / Next Steps (with a resume point). Per-model sizing rule, a near-empty guard, and no "shorten it" pass. |
 | `context-handoff-adr/compaction-prompt.md` | template | Drop-in compaction system prompt with `{budget}`, `{chars}`, `{history}`, `{count}`, `{n}` placeholders. |
 | `context-handoff-adr/calibrate.py` + `TUNING.md` | tool | One-time tune per model (Claude Code, Codex, Grok CLI, Antigravity, opencode, any OpenAI-compatible API, LM Studio, or any CLI). Uses a synthetic, privacy-free session and writes `profiles/<backend>-<model>.json`. |
 | `context-handoff-adr/handoff_runtime.py` | tool | Optional stdlib helper: request sizing with the floor applied last, the handoff guard, a power-law length fit, and a secret-filtered thresholds checklist. Run it to self-test. |
@@ -63,8 +63,10 @@ On Windows: `.\install.ps1`, `.\install.ps1 context-handoff-adr` or `.\install.p
 - `--compaction` adds a `## Compact Instructions` section to `~/.claude/CLAUDE.md` and points Codex's
   `experimental_compact_prompt_file` at the ADR prompt.
 - opencode compaction: use the plugin at https://github.com/johnstonjay/opencode-adr-context-handoff.
-- Config files are backed up before any change, and an existing skill folder with the same name is kept as
-  `.<skill>.bak.<timestamp>`.
+- Config files are backed up before any change. An existing skill folder with the same name is moved to
+  `~/.skill-backups/<timestamp>/<agent>/`, outside the skills folders, so agents never load an old copy.
+- Re-running `--compaction` updates an older ADR Compact Instructions section in place and leaves any other Compact
+  Instructions section alone.
 - The installers handle top-level folders only. For `programming/`, copy the skill folders you want into your agent's
   skills directory.
 - Other runtimes: copy the skill folders into the runtime's skills directory, and paste the text block of

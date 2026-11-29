@@ -79,3 +79,41 @@ regression, no empty handoffs, no leaks). It is deployed with the floor applied 
 its real-session request to ~3,200 (2,540-token handoffs, 12.63). v2.3 was chosen because it adds things this single-pass
 bench does not measure: a resume point, carry-forward merging of a previous handoff, in-place `<redacted>`, and a typed
 pending-items list.
+
+## Independent check: one 164K-token real session, Opus 5.5 (2026-11-29)
+
+This covers the "100K+ sessions" and "one model family" limitations above. The session is a real 164K-token agent
+transcript (36% harness boilerplate). It has 16 frozen questions written before any run and is graded by a strict
+Opus grader, with 3 answer runs per arm and one compaction. Every call went through an isolated `claude -p`. Both
+prompts got the same 3,665-token request, which is the v2.3 rule's value here: `max(2000, clamp(0.02 x 163,100, 400,
+10,000) / 0.89)`.
+
+| Arm | Recall /16 (min-max) | Handoff tokens | Input tokens per turn | Cost per turn |
+|---|---|---|---|---|
+| Uncompacted | 16.0 (16-16) | - | 163,827 | $0.49 |
+| v2.3 at 3,665 | **14.67** (14.5-15.0) | ~4,000 | 8,503 | $0.060 |
+| v2.0 at 3,665 | 14.50 (14.5-14.5) | ~2,200 | 5,326 | $0.048 |
+| v1.2 at 900 | 12.50 (12.0-13.5) | ~1,400 | 3,735 | $0.044 |
+| Generic summary | 11.33 (11.0-11.5) | ~1,400 | 3,616 | $0.046 |
+
+- **Result:** v2.3 held up at 164K on a second model family, with no regression. It scored slightly ahead of v2.0:
+  +0.17, within noise for one session.
+- **What moved:** thresholds rose from 0.67 to 1.0. One flip-flop detail dropped from 1.0 to 0.5.
+- **Length:** as on Grok, v2.3 makes Opus write about 1.8x longer handoffs at the same request, about 60% more input
+  per turn after compaction. That is still 19x less than staying uncompacted.
+- **Request size:** `handoff_runtime.request_budget()` would request about 5,100 here (its square-root target),
+  against about 3,700 from the SKILL.md rule. Only the SKILL.md value was tested at this size.
+
+## v2.3.1 check: decision rationale (2026-11-29)
+
+v2.3.1 adds a **Rationale** field to each decision line and stops cutting rationale first. Same bench as above
+(Grok 4.7, the same 3 sessions and 16 questions, 2,000-token request, 10 runs per session):
+
+| Arm | Total /16 (SE) | threshold /2 | exact /5 | Handoff tokens | keys-in-handoff /16 |
+|---|---|---|---|---|---|
+| v2.3 @2000 | 12.47 (0.21) | 1.45 | 4.53 | 3,227 | 10.80 |
+| v2.3.1 @2000 | 12.28 (0.27) | 1.58 | 4.37 | 3,277 | 11.00 |
+
+Difference -0.18 (95% CI -0.85 to +0.47): a tie, at the same length. The bench has no questions about why a decision
+was made, so it cannot show the benefit v2.3.1 is for; it only shows that adding it costs nothing measurable. The
+164K Opus check above used v2.3.

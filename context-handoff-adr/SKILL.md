@@ -1,7 +1,7 @@
 ---
 name: context-handoff-adr
 description: "Emit and carry forward structured ADR-style context handoffs when summarizing, checkpointing, compacting, briefing a helper, or continuing long threads; sizes the handoff budget per model and guards against empty or over-long handoffs"
-version: 2.3.0
+version: 2.3.1
 category: agent
 tags: [context, compaction, handoff, adr, summary, continuity, long-chat, calibration, brief, checkpoint]
 status: published
@@ -57,4 +57,4 @@ Tested (Grok 4.7, three real 26K-30K-token sessions, 16 frozen questions each): 
 
 ## Compaction Prompt
 
-The template is in `compaction-prompt.md` (v2.3). `calibrate.py` reads it from there.
+The template is in `compaction-prompt.md` (v2.3.1). `calibrate.py` reads it from there.

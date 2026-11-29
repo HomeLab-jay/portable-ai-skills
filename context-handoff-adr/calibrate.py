@@ -309,7 +309,7 @@ def parse_json(t):
 
 
 ADR_PROMPT = open(os.path.join(HERE, "compaction-prompt.md")).read()
-_m = re.search(r"\(v(\d+\.\d+)\)", ADR_PROMPT)
+_m = re.search(r"\(v(\d+(?:\.\d+)+)\)", ADR_PROMPT)   # first "(vX.Y[.Z])" = the title line
 PROMPT_VERSION = _m.group(1) if _m else "unknown"
 ADR_PROMPT = ADR_PROMPT[ADR_PROMPT.index("```text") + 7: ADR_PROMPT.rindex("```")].strip()
 

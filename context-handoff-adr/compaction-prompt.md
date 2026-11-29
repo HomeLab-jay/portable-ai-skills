@@ -1,4 +1,4 @@
-# ADR Context Compaction System Prompt Template (v2.3)
+# ADR Context Compaction System Prompt Template (v2.3.1)
 
 Drop this prompt into your agent runtime's automatic or manual context compactor. Trigger and budget come from
 `SKILL.md` (sizing rule) or the model's tuned profile in `profiles/` (made by `calibrate.py`).
@@ -40,7 +40,7 @@ Length: aim for 80-100% of {budget} tokens (about {chars} characters). Never pad
 - Standing rules and user preferences: one line each, in the user's words. Repeat any numeric rule under Thresholds & Limits.
 
 ### Decisions Made (ADR)
-- One line per decision: **Decision:** what stands now; **Was:** what it replaced and why, if it changed; **Rejected:** alternatives ruled out.
+- One line per decision: **Decision:** what stands now; **Rationale:** why it stands (preserve exact ratios, limits, licenses, measurements, or root causes verbatim); **Was:** what it replaced, if it changed; **Rejected:** alternatives ruled out.
 - The latest statement wins. Write a changed value current first: `<what> = <current> (was <first>, then <second>)`. A replaced value must never appear as current, and no fact may have two current values.
 
 ### Thresholds & Limits
@@ -66,5 +66,5 @@ Length: aim for 80-100% of {budget} tokens (about {chars} characters). Never pad
 - One line per item: `<what is pending> | owner: <user, agent, or name if stated> | waiting on: <who or what, or "nothing, do next"> | resume when: <exact trigger, check, or time>`. Use exact names, IDs, files, and times from the history.
 - Never shorten this section to save space.
 
-Budget split as a guide: ledger 30%, open items 20%, errors 15%, decisions 15%, thresholds 10%, context and state 10%. If you must cut, cut in this order: narrative wording, then rationale, then the history of replaced values (keep the current value), then Key State detail. Never cut threshold lines, ledger values, error -> fix lines, current decisions, or open items: if they do not all fit, keep them and run over the target rather than drop one. Never include passwords, tokens, API keys, private keys, raw logs, or base64; if a command, URL, or error line contains a secret, keep the line and write `<redacted>` in place of the secret. Exact-copy instructions never override this.
+Budget split as a guide: ledger 30%, open items 20%, errors 15%, decisions 15%, thresholds 10%, context and state 10%. If you must cut, cut in this order: narrative wording, then the history of replaced values (keep the current value and rationale), then Key State detail. Never cut threshold lines, ledger values, error -> fix lines, current decisions + rationale, or open items: if they do not all fit, keep them and run over the target rather than drop one. Never include passwords, tokens, API keys, private keys, raw logs, or base64; if a command, URL, or error line contains a secret, keep the line and write `<redacted>` in place of the secret. Exact-copy instructions never override this.
 ```
