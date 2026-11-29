@@ -62,6 +62,7 @@ On Windows: `.\install.ps1`, `.\install.ps1 context-handoff-adr` or `.\install.p
   agents exist. opencode reads `~/.claude/skills`. Antigravity is skipped because it ships its own handoff.
 - `--compaction` adds a `## Compact Instructions` section to `~/.claude/CLAUDE.md` and points Codex's
   `experimental_compact_prompt_file` at the ADR prompt.
+- opencode compaction: use the plugin at https://github.com/johnstonjay/opencode-adr-context-handoff.
 - Config files are backed up before any change, and an existing skill folder with the same name is kept as
   `.<skill>.bak.<timestamp>`.
 - The installers handle top-level folders only. For `programming/`, copy the skill folders you want into your agent's
