@@ -1,0 +1,64 @@
+{
+ "backend": "claude",
+ "model": "claude-opus-5-5",
+ "window": 200000,
+ "measured": "2026-11-28",
+ "trigger_fraction": 0.6,
+ "budget_ratio": 0.02,
+ "budget_floor": 400,
+ "budget_cap_fraction": 0.05,
+ "length_ratio": 0.8899999999999999,
+ "reasoning_off_for_compaction": true,
+ "ceiling": "100/100",
+ "reached_ceiling": true,
+ "latency_knee": null,
+ "grid": [
+  {
+   "r": 0.02,
+   "budget": 922,
+   "handoff_tokens": 2015,
+   "length_ratio": 2.19,
+   "score": 100,
+   "of": 100,
+   "compact_s": 17.14,
+   "answer_s": 10.45,
+   "answer_prompt_tokens": 4357
+  },
+  {
+   "r": 0.04,
+   "budget": 1845,
+   "handoff_tokens": 2177,
+   "length_ratio": 1.18,
+   "score": 100,
+   "of": 100,
+   "compact_s": 20.47,
+   "answer_s": 10.85,
+   "answer_prompt_tokens": 4519
+  },
+  {
+   "r": 0.08,
+   "budget": 3691,
+   "handoff_tokens": 2233,
+   "length_ratio": 0.6,
+   "score": 100,
+   "of": 100,
+   "compact_s": 20.81,
+   "answer_s": 10.73,
+   "answer_prompt_tokens": 4575
+  },
+  {
+   "r": 0.16,
+   "budget": 7383,
+   "handoff_tokens": 2226,
+   "length_ratio": 0.3,
+   "score": 100,
+   "of": 100,
+   "compact_s": 20.78,
+   "answer_s": 10.42,
+   "answer_prompt_tokens": 4568
+  }
+ ],
+ "rule": "compact when context >= trigger_fraction x window; handoff budget = clamp(budget_ratio x history_tokens, budget_floor, budget_cap_fraction x window) / length_ratio",
+ "note": "Measured 2026-11-28 on a 24K-token session before hard-mode facts were added; real-session check: 14.5/16 at this ratio (see benchmarks).",
+ "observed": "Real session: 16/16 recall uncompacted at 164K tokens (82% of a 200K window). Inside Claude Code keep the built-in auto-compact trigger and add the ledger via ~/.claude/CLAUDE.md Compact Instructions; use trigger_fraction where your own runtime decides when to compact."
+}

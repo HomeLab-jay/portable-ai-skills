@@ -1,0 +1,44 @@
+{
+ "backend": "codex",
+ "model": "default",
+ "window": 400000,
+ "measured": "2026-11-28",
+ "trigger_fraction": 0.6,
+ "budget_ratio": 0.03,
+ "budget_floor": 400,
+ "budget_cap_fraction": 0.05,
+ "length_ratio": 1.1300000000000001,
+ "reasoning_off_for_compaction": true,
+ "cli_overhead_tokens": 26991,
+ "ceiling": "33/33",
+ "reached_ceiling": true,
+ "latency_knee": null,
+ "grid": [
+  {
+   "r": 0.03,
+   "budget": 400,
+   "handoff_tokens": 534,
+   "length_ratio": 1.33,
+   "score": 33,
+   "of": 33,
+   "compact_s": 14.03,
+   "answer_s": 9.85,
+   "compact_thinking_tokens": 45,
+   "cost_usd": null
+  },
+  {
+   "r": 0.08,
+   "budget": 641,
+   "handoff_tokens": 598,
+   "length_ratio": 0.93,
+   "score": 33,
+   "of": 33,
+   "compact_s": 14.53,
+   "answer_s": 12.24,
+   "compact_thinking_tokens": 0,
+   "cost_usd": null
+  }
+ ],
+ "rule": "compact when context (incl. CLI overhead) >= trigger_fraction x window; handoff budget = clamp(budget_ratio x history_tokens, budget_floor, budget_cap_fraction x window) / length_ratio",
+ "model_resolved": "gpt-6.1-sol"
+}

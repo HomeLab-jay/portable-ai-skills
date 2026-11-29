@@ -1,0 +1,56 @@
+{
+ "backend": "grok",
+ "model": "default",
+ "window": 256000,
+ "measured": "2026-11-28",
+ "trigger_fraction": 0.6,
+ "budget_ratio": 0.03,
+ "budget_floor": 400,
+ "budget_cap_fraction": 0.05,
+ "length_ratio": 1.61,
+ "reasoning_off_for_compaction": true,
+ "cli_overhead_tokens": 40348,
+ "ceiling": "33/33",
+ "reached_ceiling": true,
+ "latency_knee": null,
+ "grid": [
+  {
+   "r": 0.03,
+   "budget": 400,
+   "handoff_tokens": 645,
+   "length_ratio": 1.61,
+   "score": 32,
+   "of": 33,
+   "compact_s": 31.04,
+   "answer_s": 30.35,
+   "compact_thinking_tokens": 1195,
+   "cost_usd": 0.224
+  },
+  {
+   "r": 0.08,
+   "budget": 641,
+   "error": "empty response (CLI returned no text); not retried in this run"
+  }
+ ],
+ "rule": "compact when context (incl. CLI overhead) >= trigger_fraction x window; handoff budget = clamp(budget_ratio x history_tokens, budget_floor, budget_cap_fraction x window) / length_ratio",
+ "model_resolved": "grok-4.7-build",
+ "note": "Overshoots length (1.6x) and spent ~1.2K thinking tokens on compaction even with --reasoning-effort low.",
+ "prompt_version": "2.2 (synthetic tune); see real_session_v2_3",
+ "real_session_v2_3": {
+  "measured": "2026-11-29",
+  "model": "grok-4.7",
+  "prompt_version": "2.3",
+  "sessions": "3 real, 26K-30K tokens",
+  "length_by_request": {
+   "1300": 2621,
+   "2000": 3227
+  },
+  "length_ratio_at_2000": 1.61,
+  "length_fit": {
+   "a": 81.38,
+   "k": 0.483
+  },
+  "request_to_send": 2000,
+  "note": "Request floor 2,000 applies after length correction. v2.3 at a 2,000 request scored 12.47/16 (v2.2 11.30, uncompacted 14.17)."
+ }
+}
