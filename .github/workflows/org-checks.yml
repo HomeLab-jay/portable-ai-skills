@@ -1,0 +1,17 @@
+name: org-checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: org-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    uses: HomeLab-jay/.github/.github/workflows/org-checks.yml@org-checks-v1
