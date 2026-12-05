@@ -15,6 +15,3 @@ permissions:
 jobs:
   checks:
     uses: HomeLab-jay/.github/.github/workflows/org-checks.yml@org-checks-v1
-    permissions:
-      contents: read
-      security-events: write
